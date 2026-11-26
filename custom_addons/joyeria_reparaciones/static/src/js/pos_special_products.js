@@ -270,7 +270,8 @@ patch(Order.prototype, {
             // ===================================
             await popup.add(ErrorPopup, {
                 title: "Abono actual del RMA",
-                body: `Este RMA lleva un monto abonado de $${abono.toLocaleString("es-CL")}.`,
+                body: `Este RMA lleva un monto abonado de $${abono.toLocaleString("es-CL")}.
+                Saldo actual del RMA: $${saldo.toLocaleString("es-CL")}.`,
             });
 
             // ===================================
