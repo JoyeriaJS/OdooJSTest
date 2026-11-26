@@ -167,6 +167,7 @@ class PosOrder(models.Model):
 
             for line in pos_order.lines:
 
+                
                 # ==========================================
                 # PRODUCTO NUEVO ABONO
                 # ==========================================
@@ -182,20 +183,20 @@ class PosOrder(models.Model):
                     if not reparacion:
                         continue
 
-                    # Validar que el RMA no tenga un abono anterior
-                    if float(reparacion.abono or 0.0) > 0:
-                        continue
-
                     monto_abono = float(line.price_subtotal_incl or 0.0)
 
                     if monto_abono <= 0:
                         continue
 
+                    # Acumular el nuevo abono al abono anterior
+                    nuevo_abono = float(reparacion.abono or 0.0) + monto_abono
+
                     reparacion.write({
-                        'abono': monto_abono,
+                        'abono': nuevo_abono,
                     })
 
                     continue
+
 
                 # ==========================================
                 # LÓGICA ORIGINAL PRODUCTO RMA
