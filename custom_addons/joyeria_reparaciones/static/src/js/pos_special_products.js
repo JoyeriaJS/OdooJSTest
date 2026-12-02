@@ -195,7 +195,7 @@ patch(Order.prototype, {
                 return;
             }
 
-            options.price = -precioNumerico;
+            options.price = 0;
             options.quantity = 1;
             options.merge = false;
 
@@ -619,10 +619,7 @@ patch(Orderline.prototype, {
 
         if (this.es_producto_gasto) {
 
-            const precioBloqueado =
-                this.precio_bloqueado ?? this.get_unit_price();
-
-            return super.set_unit_price(precioBloqueado);
+            return super.set_unit_price(0);
         }
 
         return super.set_unit_price(...arguments);
