@@ -628,6 +628,53 @@ patch(Orderline.prototype, {
         return super.set_unit_price(...arguments);
     },
 
+        // ==========================================
+    // PRODUCTO GASTO: NO AFECTAR TOTALES
+    // ==========================================
+    get_all_prices(qty = this.get_quantity()) {
+
+        if (this.es_producto_gasto) {
+            return {
+                priceWithTax: 0,
+                priceWithoutTax: 0,
+                priceWithTaxBeforeDiscount: 0,
+                priceWithoutTaxBeforeDiscount: 0,
+                tax: 0,
+                taxDetails: {},
+            };
+        }
+
+        return super.get_all_prices(...arguments);
+    },
+
+    // ==========================================
+    // MOSTRAR IMPORTE REAL DEL GASTO
+    // ==========================================
+    getDisplayData() {
+
+        const data = super.getDisplayData(...arguments);
+
+        if (this.es_producto_gasto) {
+
+            const monto = Math.abs(
+                this.precio_bloqueado || 0
+            );
+
+            const montoFormateado =
+                this.env.utils.formatCurrency(
+                    monto,
+                    this.currency
+                );
+
+            data.price = montoFormateado;
+            data.unitPrice = montoFormateado;
+            data.price_without_discount = montoFormateado;
+            data.oldUnitPrice = false;
+        }
+
+        return data;
+    },
+
     export_as_JSON() {
 
         const json = super.export_as_JSON(...arguments);
