@@ -626,30 +626,6 @@ patch(Orderline.prototype, {
         return super.set_unit_price(...arguments);
     },
 
-    getDisplayData() {
-    const data = super.getDisplayData(...arguments);
-
-    if (this.es_producto_gasto) {
-        const montoGasto = Math.abs(
-            this.precio_bloqueado || 0
-        );
-
-        const montoFormateado =
-            this.env.utils.formatCurrency(
-                montoGasto,
-                this.currency
-            );
-
-        // Mostrar el importe real del gasto en el POS.
-        data.price = montoFormateado;
-        data.unitPrice = montoFormateado;
-        data.price_without_discount = montoFormateado;
-        data.oldUnitPrice = false;
-    }
-
-    return data;
-},
-
     export_as_JSON() {
 
         const json = super.export_as_JSON(...arguments);
