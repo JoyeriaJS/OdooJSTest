@@ -195,7 +195,7 @@ patch(Order.prototype, {
                 return;
             }
 
-            options.price = 0;
+            options.price = -precioNumerico;
             options.quantity = 1;
             options.merge = false;
 
@@ -208,7 +208,6 @@ patch(Order.prototype, {
                 line.precio_bloqueado = -precioNumerico;
                 line.gasto_nombre = nombre.payload.trim();
                 line.gasto_descripcion = descripcion.payload.trim();
-                line.set_unit_price(0);
             }
 
             return;
@@ -620,7 +619,10 @@ patch(Orderline.prototype, {
 
         if (this.es_producto_gasto) {
 
-            return super.set_unit_price(0);
+            const precioBloqueado =
+                this.precio_bloqueado ?? this.get_unit_price();
+
+            return super.set_unit_price(precioBloqueado);
         }
 
         return super.set_unit_price(...arguments);
