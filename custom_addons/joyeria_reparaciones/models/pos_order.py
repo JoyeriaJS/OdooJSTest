@@ -84,7 +84,7 @@ class PosOrder(models.Model):
     )
 
     total_gasto = fields.Float(
-        string="Total Gastos",
+        string="Total Gasto",
         compute="_compute_totales_pago",
         store=True
     )
@@ -148,11 +148,7 @@ class PosOrder(models.Model):
             order.total_venta_efectivo = venta_efectivo
             order.total_venta_credito = venta_credito
             order.total_venta_transferencia = venta_transferencia
-            order.total_gasto = sum(
-            abs(line.precio_bloqueado or 0.0)
-            for line in order.lines
-            if line.es_producto_gasto
-        )
+            order.total_gasto = gasto
 
     
     @api.model
