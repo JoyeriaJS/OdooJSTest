@@ -1,4 +1,3 @@
-
 <?xml version="1.0" encoding="UTF-8"?>
 <templates id="template" xml:space="preserve">
     <t t-name="point_of_sale.OrderReceipt">
@@ -24,33 +23,7 @@
                 </Orderline>
             </OrderWidget>
 
-            <!-- GASTOS INFORMATIVOS: NO SE COBRAN -->
-            <t t-if="props.data.orderlines.some(l => l.es_producto_gasto)">
-                <br/>
-                <div class="pos-receipt-amount">
-                    GASTOS (INFORMATIVOS)
-                </div>
-
-                <t t-foreach="props.data.orderlines" t-as="gasto_line" t-key="gasto_line_index">
-                    <t t-if="gasto_line.es_producto_gasto">
-                        <div class="pos-receipt-order-data">
-                            <strong>
-                                <t t-esc="gasto_line.gasto_nombre"/>
-                            </strong>
-                            <br/>
-                            <t t-if="gasto_line.gasto_descripcion">
-                                <span t-esc="gasto_line.gasto_descripcion"/>
-                                <br/>
-                            </t>
-                            Importe:
-                            <span t-esc="props.formatCurrency(gasto_line.precio_bloqueado, false)"/>
-                        </div>
-                    </t>
-                </t>
-                <br/>
-            </t>
-
-            <!-- TOTAL -->
+            <!-- Total -->
             <div class="pos-receipt-right-align">--------</div>
             <br/>
             <div class="pos-receipt-amount">
@@ -69,7 +42,8 @@
             </t>
             <br/><br/>
 
-            <!-- PAYMENT LINES -->
+            <!-- Payment Lines -->
+
             <div class="paymentlines" t-foreach="props.data.paymentlines" t-as="line" t-key="line_index">
                 <t t-esc="line.name" />
                 <span t-esc="props.formatCurrency(line.amount, false)" class="pos-receipt-right-align"/>
@@ -80,7 +54,8 @@
                 <span t-esc="props.formatCurrency(props.data.change)" class="pos-receipt-right-align"/>
             </div>
 
-            <!-- EXTRA PAYMENT INFO -->
+            <!-- Extra Payment Info -->
+
             <t t-if="props.data.total_discount">
                 <div>
                     Discounts
@@ -133,10 +108,10 @@
                 </div>
             </div>
 
-            <!-- FOOTER -->
-            <div t-if="props.data.footer" class="pos-receipt-center-align" style="white-space:pre-line">
-                <br/>
-                <t t-esc="props.data.footer" />
+            <!-- Footer -->
+           <div t-if="props.data.footer"  class="pos-receipt-center-align" style="white-space:pre-line">
+               <br/>
+               <t t-esc="props.data.footer" />
                 <br/>
                 <br/>
             </div>

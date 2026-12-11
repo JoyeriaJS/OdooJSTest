@@ -29,6 +29,41 @@ class PosOrder(models.Model):
         return result
 
     # ==========================================
+    # EXPORTACIÓN: SUMA TOTAL DE DEPÓSITOS
+    # ==========================================
+
+    def export_data(self, fields_to_export):
+        result = super().export_data(fields_to_export)
+
+        # Buscar la columna Total Depósito
+        if 'total_deposito' in fields_to_export:
+
+            # Calcular la suma de las órdenes seleccionadas
+            suma_total_deposito = sum(
+                self.mapped('total_deposito')
+            )
+
+            # Crear una fila final
+            fila_total = [False] * len(fields_to_export)
+
+            # Ubicación de la columna Total Depósito
+            indice_deposito = fields_to_export.index(
+                'total_deposito'
+            )
+
+            # Agregar etiqueta si existe otra columna
+            if indice_deposito != 0:
+                fila_total[0] = "TOTAL SELECCIONADO"
+
+            # Agregar la suma en la columna correspondiente
+            fila_total[indice_deposito] = suma_total_deposito
+
+            # Añadir la fila al final del Excel
+            result['datas'].append(fila_total)
+
+        return result
+
+    # ==========================================
     # CAMPOS PARA EXPORTAR MÉTODOS DE PAGO
     # ==========================================
 
@@ -93,7 +128,7 @@ class PosOrder(models.Model):
     )
 
     # ==========================================
-    # NUEVO CAMPO: TOTAL DEPÓSITO
+    # CAMPO TOTAL DEPÓSITO
     # ==========================================
 
     total_deposito = fields.Float(
@@ -185,8 +220,6 @@ class PosOrder(models.Model):
 
             # ==========================================
             # CALCULAR TOTAL DEPÓSITO
-            # VENTA EFECTIVO + VENTA NETO EFECTIVO
-            # MENOS TOTAL GASTOS
             # ==========================================
 
             order.total_deposito = (
