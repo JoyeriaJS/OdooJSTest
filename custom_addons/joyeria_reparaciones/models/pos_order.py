@@ -21,7 +21,10 @@ class PosOrder(models.Model):
 
         for order in result:
             pos_order = self.browse(order['id'])
-            order['vendedora_name'] = pos_order.vendedora_id.name if pos_order.vendedora_id else ""
+            order['vendedora_name'] = (
+                pos_order.vendedora_id.name
+                if pos_order.vendedora_id else ""
+            )
 
         return result
 
@@ -89,8 +92,26 @@ class PosOrder(models.Model):
         store=True
     )
 
-    @api.depends('payment_ids.amount', 'payment_ids.payment_method_id','lines.es_producto_gasto',
-    'lines.precio_bloqueado')
+    # ==========================================
+    # NUEVO CAMPO: TOTAL DEPÓSITO
+    # ==========================================
+
+    total_deposito = fields.Float(
+        string="Total Depósito",
+        compute="_compute_totales_pago",
+        store=True
+    )
+
+    # ==========================================
+    # CÁLCULO DE MÉTODOS DE PAGO Y GASTOS
+    # ==========================================
+
+    @api.depends(
+        'payment_ids.amount',
+        'payment_ids.payment_method_id',
+        'lines.es_producto_gasto',
+        'lines.precio_bloqueado'
+    )
     def _compute_totales_pago(self):
 
         for order in self:
@@ -137,7 +158,19 @@ class PosOrder(models.Model):
                 elif metodo == "Venta Transferencia":
                     venta_transferencia += payment.amount
 
-                
+            # ==========================================
+            # CALCULAR TOTAL GASTOS
+            # ==========================================
+
+            gasto = sum(
+                abs(line.precio_bloqueado or 0.0)
+                for line in order.lines
+                if line.es_producto_gasto
+            )
+
+            # ==========================================
+            # GUARDAR TOTALES DE MÉTODOS DE PAGO
+            # ==========================================
 
             order.total_efectivo = efectivo
             order.total_banco = banco
@@ -148,13 +181,24 @@ class PosOrder(models.Model):
             order.total_venta_efectivo = venta_efectivo
             order.total_venta_credito = venta_credito
             order.total_venta_transferencia = venta_transferencia
-            order.total_gasto = sum(
-            abs(line.precio_bloqueado or 0.0)
-            for line in order.lines
-            if line.es_producto_gasto
-        )
+            order.total_gasto = gasto
 
-    
+            # ==========================================
+            # CALCULAR TOTAL DEPÓSITO
+            # VENTA EFECTIVO + VENTA NETO EFECTIVO
+            # MENOS TOTAL GASTOS
+            # ==========================================
+
+            order.total_deposito = (
+                venta_efectivo
+                + venta_neto_efectivo
+                - gasto
+            )
+
+    # ==========================================
+    # LÓGICA RMA Y NUEVO ABONO
+    # ==========================================
+
     @api.model
     def create_from_ui(self, orders, draft=False):
         result = super().create_from_ui(orders, draft=draft)
@@ -165,16 +209,20 @@ class PosOrder(models.Model):
             data = order_data.get('data', {})
             pos_reference = data.get('name')
 
-            pos_order = self.search([('pos_reference', '=', pos_reference)], limit=1)
+            pos_order = self.search(
+                [('pos_reference', '=', pos_reference)],
+                limit=1
+            )
+
             if not pos_order:
                 continue
 
             for line in pos_order.lines:
 
-                
                 # ==========================================
                 # PRODUCTO NUEVO ABONO
                 # ==========================================
+
                 if line.tipo_linea_rma == 'nuevo_abono':
 
                     if not line.numero_rma:
@@ -187,13 +235,18 @@ class PosOrder(models.Model):
                     if not reparacion:
                         continue
 
-                    monto_abono = float(line.price_subtotal_incl or 0.0)
+                    monto_abono = float(
+                        line.price_subtotal_incl or 0.0
+                    )
 
                     if monto_abono <= 0:
                         continue
 
                     # Acumular el nuevo abono al abono anterior
-                    nuevo_abono = float(reparacion.abono or 0.0) + monto_abono
+                    nuevo_abono = (
+                        float(reparacion.abono or 0.0)
+                        + monto_abono
+                    )
 
                     reparacion.write({
                         'abono': nuevo_abono,
@@ -201,29 +254,35 @@ class PosOrder(models.Model):
 
                     continue
 
-
                 # ==========================================
                 # LÓGICA ORIGINAL PRODUCTO RMA
                 # ==========================================
+
                 if not line.es_linea_rma_principal:
                     continue
 
                 if not line.numero_rma:
                     continue
 
-                reparacion = Reparacion.search([('name', '=', line.numero_rma)], limit=1)
+                reparacion = Reparacion.search([
+                    ('name', '=', line.numero_rma)
+                ], limit=1)
+
                 if not reparacion:
                     continue
 
                 saldo_pagado = float(line.saldo_rma or 0.0)
+
                 if saldo_pagado <= 0:
                     continue
 
-                nuevo_abono = float(reparacion.abono or 0.0) + saldo_pagado
+                nuevo_abono = (
+                    float(reparacion.abono or 0.0)
+                    + saldo_pagado
+                )
 
                 reparacion.write({
                     'abono': nuevo_abono,
                 })
 
         return result
-

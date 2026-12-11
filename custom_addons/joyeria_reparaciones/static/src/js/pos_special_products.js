@@ -709,26 +709,7 @@ patch(Orderline.prototype, {
             json.gasto_descripcion || "";
     },
 
-
-    getDisplayData() {
-
-        const data = super.getDisplayData(...arguments);
-
-        data.es_producto_gasto =
-            this.es_producto_gasto || false;
-
-        data.precio_bloqueado =
-            this.precio_bloqueado || 0;
-
-        data.gasto_nombre =
-            this.gasto_nombre || "";
-
-        data.gasto_descripcion =
-            this.gasto_descripcion || "";
-
-        return data;
-    },
-
+    
 
     export_for_printing() {
 
